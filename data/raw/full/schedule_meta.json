@@ -1,0 +1,29 @@
+{
+  "seed": 20261202,
+  "apps": [
+    "shop",
+    "lms",
+    "book"
+  ],
+  "attacks": [
+    "syn",
+    "udp",
+    "http",
+    "slow"
+  ],
+  "levels": [
+    "L1",
+    "L2",
+    "L3",
+    "L4"
+  ],
+  "reps": 5,
+  "mitigation_levels": [
+    "L2",
+    "L4"
+  ],
+  "n_runs": 375,
+  "warmup": 60,
+  "attack_dur": 120,
+  "cooldown": 120
+}

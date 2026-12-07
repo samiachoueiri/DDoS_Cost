@@ -1,0 +1,60 @@
+\documentclass[border=5pt]{standalone}
+\usepackage{tikz}
+\usepackage{amsmath}
+\usepackage{helvet}\renewcommand{\familydefault}{\sfdefault}
+\usetikzlibrary{positioning,fit,backgrounds,arrows.meta,calc}
+\definecolor{softgreen}{HTML}{E2EFDA}
+\definecolor{softgreenb}{HTML}{86A965}
+\definecolor{cream}{HTML}{FFF2CC}
+\definecolor{softblue}{HTML}{DDEBF7}
+\definecolor{softpink}{HTML}{FADFDC}
+\definecolor{bordergrey}{HTML}{7F7F7F}
+\begin{document}
+\begin{tikzpicture}[
+  font=\footnotesize,
+  box/.style={draw=bordergrey,fill=white,rounded corners=1.5pt,align=center,
+              minimum height=9mm,inner sep=4pt,line width=0.5pt},
+  stage/.style={box,fill=softblue,text width=32mm,minimum height=11mm},
+  cost/.style={box,fill=cream,text width=56mm,align=left,minimum height=9mm},
+  region/.style={rounded corners=4pt,draw=bordergrey,line width=0.6pt},
+  flow/.style={-{Stealth[length=2.4mm]},line width=1pt,draw=bordergrey},
+  hdr/.style={font=\bfseries\footnotesize,text=black!75},
+]
+% ---- measurement stages (left column) ----
+\node[stage] (tasks) {\textbf{Scripted user tasks}\\[-1pt]\scriptsize checkout, upload, booking\\[-1pt]\scriptsize graded attack L0--L4};
+\node[stage,below=5mm of tasks] (metrics) {\textbf{Per-task metrics}\\[-1pt]\scriptsize completion time, retries,\\[-1pt]\scriptsize failures, repeat work};
+\node[stage,below=5mm of metrics] (bottleneck) {\textbf{Bottleneck attribution}\\[-1pt]\scriptsize which resource\\[-1pt]\scriptsize saturates first};
+\draw[flow] (tasks) -- (metrics);
+\draw[flow] (metrics) -- (bottleneck);
+\begin{scope}[on background layer]
+\node[region,fill=softgreen,fit=(tasks)(bottleneck),inner xsep=7pt,inner ysep=8pt] (meas) {};
+\node[hdr,anchor=south west] at ([yshift=1.5pt]meas.north west) {Measurement (testbed)};
+\end{scope}
+
+% ---- cost categories (middle column) ----
+\node[cost,right=22mm of tasks.north east,anchor=north west] (ut)
+  {\textbf{User time} (user-minutes)\\[1pt]$\lambda T\,(\text{extra\_wait}+\text{repeat\_work})$};
+\node[cost,below=5mm of ut] (pl)
+  {\textbf{Permanent loss} (\$)\\[1pt]$\lambda T\cdot \text{FailRate}\cdot(1-r)\cdot V$};
+\node[cost,below=5mm of pl] (ee)
+  {\textbf{Extra expense} (\$)\\[1pt]$h_{\text{resp}}\cdot c_{\text{staff}} + C_{\text{mitigation}}$};
+\begin{scope}[on background layer]
+\node[region,fill=softgreen!45,fit=(ut)(ee),inner xsep=7pt,inner ysep=8pt] (cat) {};
+\node[hdr,anchor=south west] at ([yshift=1.5pt]cat.north west) {Three non-overlapping cost categories};
+\end{scope}
+
+% metrics feed the categories
+\draw[flow] (metrics.east) -- (metrics.east-|cat.west) node[midway,above,font=\scriptsize]{measured};
+
+% ---- outputs (right column) ----
+\node[box,fill=cream,right=16mm of ut,text width=26mm,minimum height=12mm] (umin)
+  {\textbf{User-minutes}\\[-1pt]\scriptsize reported \emph{separately}};
+\node[box,fill=softblue,right=16mm of pl,text width=26mm,minimum height=12mm,yshift=-3mm] (org)
+  {\textbf{OrgCost} = PL\,+\,EE\\[1pt]\textbf{ALE} = ARO $\times$ OrgCost};
+\draw[flow] (ut.east) -- (umin.west);
+\draw[flow] (pl.east) -- ([yshift=1mm]org.west);
+\draw[flow] (ee.east) -- ([yshift=-2mm]org.west);
+\node[font=\scriptsize\itshape,text=black!60,below=1.5mm of org,text width=28mm,align=center]
+  {one-at-a-time\\sensitivity $\to$ dominant inputs};
+\end{tikzpicture}
+\end{document}

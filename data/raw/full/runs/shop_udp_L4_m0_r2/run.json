@@ -1,0 +1,47 @@
+{
+  "app": "shop",
+  "attack": "udp",
+  "level": "L4",
+  "rep": 2,
+  "seed": 20261254,
+  "rate": 3.0,
+  "intensity": {
+    "streams": 16,
+    "size": 1200
+  },
+  "mitigation": false,
+  "link_mbit": 100,
+  "warmup": 60.0,
+  "attack_dur": 120.0,
+  "cooldown": 120.0,
+  "t_wall_start": 1796252171.318399,
+  "attack_window": [
+    60.05851411819458,
+    197.94852232933044
+  ],
+  "attack_containers": [
+    "1cffe5dd48d45c0ed2de47da0e945924fe9f11d73dbf57bbf63a86eb43380387",
+    "eed889ace92efd319426ea1d20d8eb446b592facbc1c06c3a3a236d7ebcefb65",
+    "1d1aef7c1f52b211e38013333461d80b43c11d3a9832cdf257400cfd0273f970",
+    "30fd37f9177068b3f6dffcbd9f168e64504c28e3d644eea9093d660a39580e85",
+    "29231577eb339855e39e2f6716e448ec38eab25fa68417eb6ab8a3dcdaf1633c",
+    "31e14223c414a251943fc93dd7fa6ff7eda57bd85ec9027ed2cfd3a9c90eff9b",
+    "70fa384229f614a6eeb01ec906d3229d2dba16e93b4998d8d47176052553a3cd",
+    "14c1da2c0ad01bf1cd652205527f341555107b42724d8e1193296495160cf56a",
+    "1245ecdb11ad37614cd0df4994f736d46f7cb36133320b915d6256d82491024a",
+    "8a546c5a1655c28e87a608eaea451caa0c04c38c9c6d9ebe5f69e2ff28d979d9",
+    "74989b8a28f2b7c40138ffa9c213c526d312e4d43813e168c9dbb10d33c96517",
+    "72da90561292f7e794d686b4f6fda65498c11a2188fe08e0b9b07f3b6ea80a9c",
+    "6add8aeed8c847a95baecfb85adbc6e81512711f70c06b66299361441a2b17d4",
+    "f85e02c953d7fa413b39909738ae8be22f3ce24512a9be0ba51eb4cf0ff7c509",
+    "a55433ddc78cde864f759258808365c1ca5a04123ac91c6109642b915fd1b50e",
+    "bc9137695947fc5896eb61c0c59eec3728662b87c01e538b98dd111074eca088"
+  ],
+  "generator_saturated": false,
+  "arrivals": 920,
+  "valid": true,
+  "tool_versions": {
+    "hping3": "3.0.0-alpha-2",
+    "slowhttptest": ""
+  }
+}

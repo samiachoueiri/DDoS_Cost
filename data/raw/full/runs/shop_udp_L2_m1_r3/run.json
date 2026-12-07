@@ -1,0 +1,35 @@
+{
+  "app": "shop",
+  "attack": "udp",
+  "level": "L2",
+  "rep": 3,
+  "seed": 20261470,
+  "rate": 3.0,
+  "intensity": {
+    "streams": 4,
+    "size": 1200
+  },
+  "mitigation": true,
+  "link_mbit": 100,
+  "warmup": 60.0,
+  "attack_dur": 120.0,
+  "cooldown": 120.0,
+  "t_wall_start": 1796258066.5375159,
+  "attack_window": [
+    60.06073760986328,
+    183.1003541946411
+  ],
+  "attack_containers": [
+    "40fce735d24ad83860f0fdc44114d46b6e4f05f8808380d6b0878e3dd6c20763",
+    "4da8a1170b873bb205e273330400cf50e26f61787aa00ae8e3adba7bf028ec67",
+    "84e037cfb9f7356cfaf87bfe4d301237ce040d3434abf2351cd5cda6fd4faa5a",
+    "815f5729fee6f96c742b7d5d77564165b95105db297022d28a6af76dc4b94f61"
+  ],
+  "generator_saturated": false,
+  "arrivals": 897,
+  "valid": true,
+  "tool_versions": {
+    "hping3": "3.0.0-alpha-2",
+    "slowhttptest": ""
+  }
+}

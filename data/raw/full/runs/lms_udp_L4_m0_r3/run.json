@@ -1,0 +1,47 @@
+{
+  "app": "lms",
+  "attack": "udp",
+  "level": "L4",
+  "rep": 3,
+  "seed": 20261335,
+  "rate": 3.0,
+  "intensity": {
+    "streams": 16,
+    "size": 1200
+  },
+  "mitigation": false,
+  "link_mbit": 100,
+  "warmup": 60.0,
+  "attack_dur": 120.0,
+  "cooldown": 120.0,
+  "t_wall_start": 1796224680.945426,
+  "attack_window": [
+    60.059481382369995,
+    199.02508997917175
+  ],
+  "attack_containers": [
+    "108de73e65b93348ac4563f8c20fb24454ed08acce424009c01795e9211578e6",
+    "ff86ec48cfd54396d746682137b8216869b4b16db0d1f7432870ae5a4d3d3cf9",
+    "dd294ca4d6f360994ef52f4e6f190016e7f083967118b9686826f93994a2c076",
+    "2c5c933d75280d89e79e196fa06d5a0253c82e57821b60a5f131f758a90c210d",
+    "bae403e0af4e57e2bcd0ec4f94ef2dc17ee5e4d03cd482c5e3c691774a7d99d2",
+    "fd7a0f75d7bf1c118810545c65277d45ac191d821297a24219444522a4141e75",
+    "24943ccd0ddf37bc1801c5dcc868cade37f3791a4a4dfe67b417992ccf3d7b7c",
+    "2f18e40d25a008073ebde5ad5652104b2d9ff1adb31ecdf7e7bff50d532d688d",
+    "83a75810f24158ea9102ca74f1dc3ff8c197f3d02fa033d0b4846c28bd1861ae",
+    "5603793f026592d39ffca91c838e51003cc99b028652c9e2571fdf88e2a2303d",
+    "a306d7c7b5c0a1e9cdd7f1b5c14ecbe34e319bf1811602bfea53d9660eec2210",
+    "ca382b93bb14f5c9775d596222289d8b7af81af818adc1c254cf30fa5e51d84a",
+    "88c7da1846a8356db2f74363364f9ee4a5a15f9f64e0f567db41fb29f0842add",
+    "f07de683f42138a34df2a9569598aef3c59537ab61d529864f0d21dc8157db38",
+    "8c00b3f4805ab598326c47b4fa2fec617bd696f567ccf4afbcff6ebb7a033fd2",
+    "9eb185d72989b81e5cfe6639450c30c3fd948822bcd9bfad90a3a7eef2987ec1"
+  ],
+  "generator_saturated": false,
+  "arrivals": 893,
+  "valid": true,
+  "tool_versions": {
+    "hping3": "3.0.0-alpha-2",
+    "slowhttptest": ""
+  }
+}

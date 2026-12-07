@@ -1,0 +1,18 @@
+run_id,app,attack,level,mitigation,rep,seed,rate,link_mbit,intensity
+shop_slow_L4_m0_r0,shop,slow,L4,0,0,117,3,100,"{""connections"": 6000, ""rate_hz"": 20}"
+shop_slow_L1_m0_r0,shop,slow,L1,0,0,114,3,100,"{""connections"": 250, ""rate_hz"": 20}"
+shop_slow_L2_m0_r0,shop,slow,L2,0,0,115,3,100,"{""connections"": 1000, ""rate_hz"": 20}"
+shop_syn_L2_m0_r0,shop,syn,L2,0,0,103,3,100,"{""sources"": 1, ""rate"": 500}"
+shop_syn_L1_m0_r0,shop,syn,L1,0,0,102,3,100,"{""sources"": 1, ""rate"": 2000}"
+shop_udp_L1_m0_r0,shop,udp,L1,0,0,106,3,100,"{""streams"": 2, ""size"": 1200}"
+shop_slow_L3_m0_r0,shop,slow,L3,0,0,116,3,100,"{""connections"": 2500, ""rate_hz"": 20}"
+shop_syn_L4_m0_r0,shop,syn,L4,0,0,105,3,100,"{""sources"": 4}"
+shop_http_L4_m0_r0,shop,http,L4,0,0,113,3,100,"{""concurrency"": 250}"
+shop_http_L1_m0_r0,shop,http,L1,0,0,110,3,100,"{""concurrency"": 15}"
+shop_syn_L3_m0_r0,shop,syn,L3,0,0,104,3,100,"{""sources"": 2, ""rate"": 100}"
+shop_udp_L4_m0_r0,shop,udp,L4,0,0,109,3,100,"{""streams"": 16, ""size"": 1200}"
+shop_http_L2_m0_r0,shop,http,L2,0,0,111,3,100,"{""concurrency"": 40}"
+shop_none_L0_m0_r0,shop,none,L0,0,0,101,3,100,{}
+shop_udp_L3_m0_r0,shop,udp,L3,0,0,108,3,100,"{""streams"": 8, ""size"": 1200}"
+shop_http_L3_m0_r0,shop,http,L3,0,0,112,3,100,"{""concurrency"": 100}"
+shop_udp_L2_m0_r0,shop,udp,L2,0,0,107,3,100,"{""streams"": 4, ""size"": 1200}"

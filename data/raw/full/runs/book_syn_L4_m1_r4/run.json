@@ -1,0 +1,34 @@
+{
+  "app": "book",
+  "attack": "syn",
+  "level": "L4",
+  "rep": 4,
+  "seed": 20261546,
+  "rate": 5.0,
+  "intensity": {
+    "sources": 4
+  },
+  "mitigation": true,
+  "link_mbit": 100,
+  "warmup": 60.0,
+  "attack_dur": 120.0,
+  "cooldown": 120.0,
+  "t_wall_start": 1796422004.9079144,
+  "attack_window": [
+    60.000998973846436,
+    182.58136677742004
+  ],
+  "attack_containers": [
+    "a25287c77f3ba442b76764b682b6cf8d80ac42faa1b3c8414d16e41831f6a468",
+    "22178e23291690cd39f2de290171b6ee16a6cceaa4d4e35352f808028b6fd318",
+    "b056e701284a3426ca4a6f14f45c58e95ed3b74615f00eb5c1129e9ca07d6ac6",
+    "cba6dfed144a85adf5e074ad3590a4e22e5e48a88afd2df30ba766a315d5bfaa"
+  ],
+  "generator_saturated": false,
+  "arrivals": 1505,
+  "valid": true,
+  "tool_versions": {
+    "hping3": "3.0.0-alpha-2",
+    "slowhttptest": ""
+  }
+}

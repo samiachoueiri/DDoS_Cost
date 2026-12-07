@@ -1,0 +1,6 @@
+\begin{tabular}{llp{3.3cm}l}\hline
+Class & Attack & Resource exhausted & Tool \\\hline
+Protocol & SYN flood & connection table / accept backlog & hping3 \\
+Volumetric & UDP flood & link bandwidth (emulated cap) & hping3 \\
+Application & HTTP GET flood & app workers / CPU / DB & GET workers \\
+Application & Slow-request & worker connection slots & slowhttptest \\\hline\end{tabular}

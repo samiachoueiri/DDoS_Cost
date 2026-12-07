@@ -1,0 +1,39 @@
+# Attack intensity levels L0..L4 (knobs per attack class). L0 is the no-attack baseline.
+# Levels chosen from calibration (analysis/calibration.md) so each attack is graded L1<L2<L3<L4
+# where its mechanism allows. Same levels for all three apps, so attacks are comparable.
+#
+# syn  : one or more hping3 from in-subnet ghost sources; `rate` = inter-packet gap in microseconds
+#        (smaller = faster), omitted = --flood. The 512-entry accept backlog saturates quickly, so
+#        intensity is graded by SYN *rate*: low rate partially fills the backlog, flood fills it.
+#        Bottleneck: connection table / accept backlog.
+# udp  : `streams` real-source hping3 --udp --flood (1200 B); saturates the 100 Mbit link cap, whose
+#        tail-drop FIFO then delays/loses legitimate packets. Bottleneck: link bandwidth.
+# http  : `concurrency` parallel GET loops competing for app workers + DB. Bottleneck: app workers/CPU.
+# slow : `connections` partial requests held open (slowhttptest SlowLoris). Bottleneck: worker slots
+#        (Apache MaxRequestWorkers = 150).
+baseline_rate:   # legitimate task arrivals/s during a run (per app), ~50% of measured capacity
+  shop: 3
+  lms: 3
+  book: 5
+link_mbit: 100
+levels:
+  syn:
+    L1: {sources: 1, rate: 2000}
+    L2: {sources: 1, rate: 500}
+    L3: {sources: 2, rate: 100}
+    L4: {sources: 4}
+  udp:
+    L1: {streams: 2, size: 1200}
+    L2: {streams: 4, size: 1200}
+    L3: {streams: 8, size: 1200}
+    L4: {streams: 16, size: 1200}
+  http:
+    L1: {concurrency: 15}
+    L2: {concurrency: 40}
+    L3: {concurrency: 100}
+    L4: {concurrency: 250}
+  slow:
+    L1: {connections: 250, rate_hz: 20}
+    L2: {connections: 1000, rate_hz: 20}
+    L3: {connections: 2500, rate_hz: 20}
+    L4: {connections: 6000, rate_hz: 20}

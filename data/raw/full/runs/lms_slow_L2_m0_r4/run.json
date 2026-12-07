@@ -1,0 +1,32 @@
+{
+  "app": "lms",
+  "attack": "slow",
+  "level": "L2",
+  "rep": 4,
+  "seed": 20261366,
+  "rate": 3.0,
+  "intensity": {
+    "connections": 1000,
+    "rate_hz": 20
+  },
+  "mitigation": false,
+  "link_mbit": 100,
+  "warmup": 60.0,
+  "attack_dur": 120.0,
+  "cooldown": 120.0,
+  "t_wall_start": 1796304407.0160396,
+  "attack_window": [
+    60.06064701080322,
+    180.53182697296143
+  ],
+  "attack_containers": [
+    "9eb4cf37826d45e3cbc23b04e468a3dcdf966c7f009e46b2de15db3a4509785e"
+  ],
+  "generator_saturated": false,
+  "arrivals": 905,
+  "valid": true,
+  "tool_versions": {
+    "hping3": "3.0.0-alpha-2",
+    "slowhttptest": ""
+  }
+}

@@ -1,0 +1,35 @@
+{
+  "app": "lms",
+  "attack": "udp",
+  "level": "L2",
+  "rep": 4,
+  "seed": 20261326,
+  "rate": 3.0,
+  "intensity": {
+    "streams": 4,
+    "size": 1200
+  },
+  "mitigation": false,
+  "link_mbit": 100,
+  "warmup": 60.0,
+  "attack_dur": 120.0,
+  "cooldown": 120.0,
+  "t_wall_start": 1796233121.0706816,
+  "attack_window": [
+    60.05822682380676,
+    184.39912390708923
+  ],
+  "attack_containers": [
+    "1067d749be3b9a860045b4e0698c9cb93204eadfafe49ac42021cb80c8c837fa",
+    "110ff73f23b82e6eef6f6cf19549dd92c0fdafd0b59b189fd2914066232d6b6a",
+    "de606d0f3b25717537004bf60937fe59062e0ffe9c87cb6915250ad77fd480e1",
+    "03e14153d14c25a6f4ce3ece41df840c18a63e011419f139de01f9175944ff5d"
+  ],
+  "generator_saturated": false,
+  "arrivals": 909,
+  "valid": true,
+  "tool_versions": {
+    "hping3": "3.0.0-alpha-2",
+    "slowhttptest": ""
+  }
+}

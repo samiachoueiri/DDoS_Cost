@@ -1,0 +1,37 @@
+\documentclass[border=4pt]{standalone}
+\usepackage{tikz}
+\usepackage{helvet}\renewcommand{\familydefault}{\sfdefault}
+\usetikzlibrary{positioning,arrows.meta,fit}
+\definecolor{softgreen}{HTML}{E2EFDA}
+\definecolor{cream}{HTML}{FFF2CC}
+\definecolor{softblue}{HTML}{DDEBF7}
+\definecolor{bordergrey}{HTML}{7F7F7F}
+\begin{document}
+\begin{tikzpicture}[
+  font=\footnotesize,
+  root/.style={draw=bordergrey,fill=softblue,rounded corners=2pt,align=center,
+               minimum height=8mm,text width=34mm,line width=0.6pt,font=\small\bfseries},
+  l1/.style={draw=bordergrey,fill=cream,rounded corners=1.5pt,align=center,
+             minimum height=7mm,text width=20mm,line width=0.5pt},
+  l2/.style={align=left,font=\scriptsize,text width=22mm,inner sep=1.5pt,text=black!75},
+  edge/.style={draw=bordergrey,line width=0.5pt},
+]
+\node[root] (r) {DDoS task-level cost study};
+% level-1 work packages
+\def\xs{0,24,48,72,96,120,144}
+\foreach \name/\x/\lab [count=\i] in {%
+  p1/0/{1 Planning}, p2/24/{2 Testbed}, p3/48/{3 Instrumentation},
+  p4/72/{4 Attacks}, p5/96/{5 Execution}, p6/120/{6 Analysis}, p7/144/{7 Dissemination}}{
+  \node[l1,anchor=north] (\name) at (\x mm,-16mm) {\lab};
+  \draw[edge] (r.south) |- (\name.north);
+}
+% level-2 detail under each
+\node[l2,below=1.2mm of p1] {proposal\\ scope \& change ctrl\\ ethics sign-off};
+\node[l2,below=1.2mm of p2] {isolation \& nets\\ 3 apps, seeding\\ snapshots};
+\node[l2,below=1.2mm of p3] {load generator\\ three-point\\ monitoring};
+\node[l2,below=1.2mm of p4] {4 attack classes\\ calibration\\ intensity levels};
+\node[l2,below=1.2mm of p5] {randomized matrix\\ baselines\\ mitigation subset};
+\node[l2,below=1.2mm of p6] {task metrics\\ bottleneck attr.\\ cost model};
+\node[l2,below=1.2mm of p7] {6-page paper\\ 10-page journal\\ artifact};
+\end{tikzpicture}
+\end{document}

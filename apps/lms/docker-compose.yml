@@ -1,0 +1,36 @@
+# Learning-management workload: Moodle 4.5 (Bitnami build) + MariaDB 11.4. Front-end at 172.30.0.20.
+name: tb-lms
+services:
+  db:
+    image: bitnamilegacy/mariadb:11.4
+    environment: {MARIADB_ROOT_PASSWORD: tbroot, MARIADB_DATABASE: moodle, MARIADB_USER: moodle, MARIADB_PASSWORD: mdlpass, MARIADB_CHARACTER_SET: utf8mb4, MARIADB_COLLATE: utf8mb4_unicode_ci}
+    volumes: [lms_db:/bitnami/mariadb]
+    networks: [tb_lms]
+    cpuset: "6-7"
+    mem_limit: 2g
+  app:
+    image: bitnamilegacy/moodle:4.5
+    depends_on: [db]
+    environment:
+      MOODLE_DATABASE_TYPE: mariadb
+      MOODLE_DATABASE_HOST: db
+      MOODLE_DATABASE_PORT_NUMBER: "3306"
+      MOODLE_DATABASE_NAME: moodle
+      MOODLE_DATABASE_USER: moodle
+      MOODLE_DATABASE_PASSWORD: mdlpass
+      MOODLE_HOST: 172.30.0.20
+      MOODLE_USERNAME: admin
+      MOODLE_PASSWORD: tbadmin123
+      MOODLE_EMAIL: admin@lms.tb
+      MOODLE_SITE_NAME: TB-LMS
+      APACHE_HTTP_PORT_NUMBER: "80"   # wwwroot is http://172.30.0.20 (port 80); Bitnami defaults to 8080
+    volumes: [lms_data:/bitnami/moodle, lms_moodledata:/bitnami/moodledata]
+    networks:
+      tb_lms: {}
+      tb_edge: {ipv4_address: 172.30.0.20}
+    cpuset: "2-5"
+    mem_limit: 4g
+volumes: {lms_db: {}, lms_data: {}, lms_moodledata: {}}
+networks:
+  tb_lms: {external: true}
+  tb_edge: {external: true}

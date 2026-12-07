@@ -1,0 +1,56 @@
+% Project-management tables for the journal version. Grounded in the actual project.
+
+% ---- Risk register (realized and mitigated) ----
+\begin{table*}[t]\centering
+\caption{Risk register. Risks are rated before mitigation (P = probability, I = impact, 1--5);
+``Realized?'' marks risks that actually occurred during execution.}
+\label{tab:risk}
+\footnotesize
+\begin{tabular}{p{0.5cm}p{3.6cm}cccp{5.2cm}c}
+\hline
+ID & Risk & P & I & Exposure & Mitigation / response & Realized? \\\hline
+R1 & Attack traffic escapes the testbed to a third party & 2 & 5 & 10 & \texttt{internal} Docker networks with no route out; automated isolation check before every batch; target guard rejects any non-testbed IP & No (prevented) \\
+R2 & Traffic generator saturates and becomes the bottleneck, invalidating results & 3 & 4 & 12 & Generators pinned to separate cores; self-monitoring of achieved vs.\ intended rate; runs auto-flagged invalid and dropped & Yes (handled) \\
+R3 & Target application fails to deploy reliably in containers & 3 & 3 & 9 & Pre-pulled pinned images; offline language pack for PrestaShop; fallback to one-app profile documented & Yes (PrestaShop pack, Moodle port) \\
+R4 & Modern kernel defeats an attack, so no effect is observed & 3 & 3 & 9 & Re-framed SYN cookies as the \emph{mitigation} condition; ran undefended baseline with cookies off & Yes (SYN flood) \\
+R5 & Virtual bridge has no bandwidth limit, so volumetric attack shows no effect & 4 & 3 & 12 & Imposed an explicit \texttt{tc} link cap identical in baseline and attack; tuned stream count to saturate it & Yes (UDP flood) \\
+R6 & Experiment matrix exceeds the time budget & 4 & 4 & 16 & Resumable orchestrator; phase lengths and mitigation subset sized against the deadline; runs overnight & Yes (scoped to fit) \\
+R7 & Fabricated or unverifiable references/parameters & 2 & 5 & 10 & Every DOI checked against Crossref; every cost parameter carries a source or an ``assumed'' flag & No (prevented) \\
+R8 & Shared host contention affects timing & 2 & 3 & 6 & Confirmed dedicated host; CPU pinning isolates components & No \\\hline
+\end{tabular}
+\end{table*}
+
+% ---- RACI ----
+\begin{table}[t]\centering
+\caption{RACI for key activities (R = responsible, A = accountable, C = consulted, I = informed).}
+\label{tab:raci}
+\footnotesize
+\begin{tabular}{p{3.3cm}cccc}
+\hline
+Activity & Student & Advisor & Instructor & Assistant \\\hline
+Scope \& proposal        & R/A & C & C & I \\
+Scope-change approval    & R   & I & A & I \\
+Testbed \& experiments   & A   & I & I & R \\
+Analysis \& cost model   & A   & C & I & R \\
+Paper writing            & R/A & C & I & C \\
+Ethics \& safety sign-off& A   & C & C & R \\\hline
+\end{tabular}
+\end{table}
+
+% ---- WBS (top two levels) ----
+\begin{table}[t]\centering
+\caption{Work breakdown structure (top two levels).}
+\label{tab:wbs}
+\footnotesize
+\begin{tabular}{p{0.7cm}p{6.6cm}}
+\hline
+1 & \textbf{Planning}: proposal, scope, change control, ethics \\
+2 & \textbf{Testbed}: isolation, networks, apps, seeding, snapshots \\
+3 & \textbf{Instrumentation}: workload generator, three-point monitoring \\
+4 & \textbf{Attacks}: four classes, calibration, intensity levels \\
+5 & \textbf{Execution}: randomized matrix, baselines, mitigation subset \\
+6 & \textbf{Analysis}: task metrics, bottleneck attribution, cost model \\
+7 & \textbf{Dissemination}: 6-page paper, 10-page journal, artifact \\
+\hline
+\end{tabular}
+\end{table}

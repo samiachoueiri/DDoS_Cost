@@ -1,0 +1,39 @@
+{
+  "app": "shop",
+  "attack": "udp",
+  "level": "L3",
+  "rep": 1,
+  "seed": 20261248,
+  "rate": 3.0,
+  "intensity": {
+    "streams": 8,
+    "size": 1200
+  },
+  "mitigation": false,
+  "link_mbit": 100,
+  "warmup": 60.0,
+  "attack_dur": 120.0,
+  "cooldown": 120.0,
+  "t_wall_start": 1796277095.1209488,
+  "attack_window": [
+    60.02673411369324,
+    188.74495434761047
+  ],
+  "attack_containers": [
+    "dbe42128a4f424aa52128ae90b292bfcf55e0967c3321f81a40c0e1682cfc57b",
+    "e1852e612f5169bb7aa8afa3991f0c1a7aae91d58ee719af5c3051317cb8c064",
+    "ecab9299186dc735638a32a78f5e64391d0c115b319a62a4f96580f168740db2",
+    "c39f40d4f2e65a9b11e06f8a04462c6f21d35d9fa4ed514d647d76c83bb4e1f2",
+    "2c42d1ac6a69049caeba167ec240cc2581d2b6e5b83ffa3a112f4bc020a20fd1",
+    "f44f38bc7116aa2968a96bbd55a4f1023d7eef35c85b2350d5525e80d0f3e4d7",
+    "045637f24e25115a6b835d65a56c3490e7091b9ea06052d6c2890c07817a85d0",
+    "8987034f89b8de3cea6ac008e946e276605e3c68ea9ba251c378a2d11cc968d1"
+  ],
+  "generator_saturated": false,
+  "arrivals": 899,
+  "valid": true,
+  "tool_versions": {
+    "hping3": "3.0.0-alpha-2",
+    "slowhttptest": ""
+  }
+}

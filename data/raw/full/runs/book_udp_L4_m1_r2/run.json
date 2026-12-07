@@ -1,0 +1,47 @@
+{
+  "app": "book",
+  "attack": "udp",
+  "level": "L4",
+  "rep": 2,
+  "seed": 20261554,
+  "rate": 5.0,
+  "intensity": {
+    "streams": 16,
+    "size": 1200
+  },
+  "mitigation": true,
+  "link_mbit": 100,
+  "warmup": 60.0,
+  "attack_dur": 120.0,
+  "cooldown": 120.0,
+  "t_wall_start": 1796430452.6929011,
+  "attack_window": [
+    60.042359590530396,
+    198.35397243499756
+  ],
+  "attack_containers": [
+    "cd479804c87038432ce89cd8aa56e2a68392ced075167534a0e2085217f9d5c6",
+    "ed3680427ebfd3b94ddbd40b7c1e48b0997930ed81dfcd0baac88ceaf36f1b7d",
+    "afdf9947cc468064fd179e690275652e505e81880a6a5bcc085de7639a26a560",
+    "27a6df10588ba0d8cfe6a40df09af979d2a1a14abc3d63eee67551cf45036fd7",
+    "c155d58a1c1f522cbef6af4b352b59babfbf858f623366353520f25135c19b51",
+    "8a2e8f055daf99d8dfd2d2ac4ca485cce8d6fa34f4aa929c4e350f440ca45306",
+    "108dda4869d6010e288201305e3e56b60725d38e70e4eb11c4c4c738a9580c1f",
+    "32531329235ff9403aef9b6a71c34366ca356f019605578f16f9149028a6c33e",
+    "2e10f5775d793184f1d79f814dfe36f13a281acdcb2dcf56d1f58a44cf07c47a",
+    "0e91e58cca228915688127765ca764757b7aa1d1bd7f83a644c3ea2d11507728",
+    "7bc0e15d10f967c9a5769aa130067a37d91f7c06f62fc5141e7bb921765f47dd",
+    "13e04025724eafd2d2162952e31f3c1626f6a674bc21c4a0fdd30b166cf179d8",
+    "24bb475523b2bfb4378834834c3386b72d9e3a5ba21ab32b13931aab590a0380",
+    "eb8c8151d1207d28df37fb289bfe18e2494ca60036ed2b1d7694234a28141dbe",
+    "75791a9a60fcb7820e37b9a98b6f22a1bd0825197cddb040b09b576304d4abd4",
+    "35334ad0e671ae88ad54449fdf2cd4852c5315bac0184fb3e327f02d7119dca1"
+  ],
+  "generator_saturated": false,
+  "arrivals": 1542,
+  "valid": true,
+  "tool_versions": {
+    "hping3": "3.0.0-alpha-2",
+    "slowhttptest": ""
+  }
+}

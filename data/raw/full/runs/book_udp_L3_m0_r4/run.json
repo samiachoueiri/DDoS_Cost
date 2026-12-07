@@ -1,0 +1,39 @@
+{
+  "app": "book",
+  "attack": "udp",
+  "level": "L3",
+  "rep": 4,
+  "seed": 20261411,
+  "rate": 5.0,
+  "intensity": {
+    "streams": 8,
+    "size": 1200
+  },
+  "mitigation": false,
+  "link_mbit": 100,
+  "warmup": 60.0,
+  "attack_dur": 120.0,
+  "cooldown": 120.0,
+  "t_wall_start": 1796419691.5235243,
+  "attack_window": [
+    60.06068229675293,
+    188.54069471359253
+  ],
+  "attack_containers": [
+    "9d79bbee91fcb4832ea7ef8271bf1e1ff3f1aa415112f0e061fb70eb6510399a",
+    "1a10508175cc7a17ed00325a417386b521a437e4fcc07532b848bf48e1415821",
+    "52f5169f9a740a0863c1da03c239a24cda27d21e579f28b3de8e186722a259d5",
+    "68b66565258e070d9cc2f082d2f64a578f2f9ebe443d9fce9f252a74b5242951",
+    "a729dca34c43962b8944dc01a3cb59a274f02eaf6ed18b1fbaa9044bda1ab7f0",
+    "051b8c8196085779adaf73a90e8fc50831fe2438b665c7688285cf3ade5104a3",
+    "72577243bad1d2b98ede71a74a2124ff436fa5805f10ae6165e2170965679d73",
+    "93d383b1bbb17539c6e9d8d2e4e616e8afb66f784163c2dc0b99b648acfc6b0a"
+  ],
+  "generator_saturated": false,
+  "arrivals": 1483,
+  "valid": true,
+  "tool_versions": {
+    "hping3": "3.0.0-alpha-2",
+    "slowhttptest": ""
+  }
+}

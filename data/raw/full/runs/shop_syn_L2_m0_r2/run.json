@@ -1,0 +1,32 @@
+{
+  "app": "shop",
+  "attack": "syn",
+  "level": "L2",
+  "rep": 2,
+  "seed": 20261224,
+  "rate": 3.0,
+  "intensity": {
+    "sources": 1,
+    "rate": 500
+  },
+  "mitigation": false,
+  "link_mbit": 100,
+  "warmup": 60.0,
+  "attack_dur": 120.0,
+  "cooldown": 120.0,
+  "t_wall_start": 1796234838.0097837,
+  "attack_window": [
+    60.05913734436035,
+    180.68267917633057
+  ],
+  "attack_containers": [
+    "9a32a186a603d1170b74a3a01fc77f700095172f64b536ac35b1f972e3b16fa4"
+  ],
+  "generator_saturated": false,
+  "arrivals": 899,
+  "valid": true,
+  "tool_versions": {
+    "hping3": "3.0.0-alpha-2",
+    "slowhttptest": ""
+  }
+}

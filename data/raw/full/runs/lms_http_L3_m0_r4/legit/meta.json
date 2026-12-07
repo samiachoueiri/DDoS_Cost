@@ -1,0 +1,17 @@
+{
+  "app": "lms",
+  "rate": 3.0,
+  "duration": 300.0,
+  "seed": 20261351,
+  "t_start": 1796273639.1174686,
+  "arrivals": 922,
+  "started": 922,
+  "skipped": 0,
+  "unfinished_at_exit": 0,
+  "max_inflight": 400,
+  "backoff": [
+    2.0,
+    4.0
+  ],
+  "generator_saturated": false
+}

@@ -1,0 +1,17 @@
+{
+  "app": "book",
+  "rate": 5.0,
+  "duration": 300.0,
+  "seed": 20261547,
+  "t_start": 1796458238.8376803,
+  "arrivals": 1418,
+  "started": 1418,
+  "skipped": 0,
+  "unfinished_at_exit": 0,
+  "max_inflight": 400,
+  "backoff": [
+    2.0,
+    4.0
+  ],
+  "generator_saturated": false
+}

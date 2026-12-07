@@ -1,0 +1,523 @@
+\documentclass[conference]{IEEEtran}
+\IEEEoverridecommandlockouts
+\usepackage{cite}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{algorithmic}
+\usepackage{graphicx}
+\usepackage{textcomp}
+\usepackage{xcolor}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{multirow}
+\usepackage{url}
+\usepackage[font=footnotesize]{caption}
+\usepackage{subcaption}
+\def\BibTeX{{\rm B\kern-.05em{\sc i\kern-.025em b}\kern-.08em
+    T\kern-.1667em\lower.7ex\hbox{E}\kern-.125emX}}
+\begin{document}
+
+\title{Task-Level Disruption and Cost of DDoS-Induced Service Degradation}
+
+\author{\IEEEauthorblockN{Samia Choueiri\IEEEauthorrefmark{1}, Dezhi Wu\IEEEauthorrefmark{1}}
+\IEEEauthorblockA{\IEEEauthorrefmark{1}College of Engineering and Computing, University of South Carolina (USC)\\
+Columbia, SC, USA}}
+
+\maketitle
+
+\begin{abstract}
+Economic models of distributed denial-of-service (DDoS) attacks typically multiply downtime by
+revenue or productivity per unit time. Real attacks, however, rarely produce clean downtime: they
+\emph{degrade} a service so that some user tasks slow down, some fail, and some must be repeated.
+Downtime-based models miss this partial disruption. We present a task-level method that measures what
+happens to specific user tasks under graded DDoS intensity, explains the degradation through measured
+bottlenecks, and turns the measured disruption into separated, non-overlapping cost categories. In an
+isolated container testbed we drive three representative workloads---an online store, a learning
+management system, and a booking service---with scripted user tasks while subjecting each to four
+attack classes (SYN flood, UDP flood, HTTP flood, and slow-request) at five intensities, with
+no-attack baselines, randomized run order, and three-point monitoring of target, network, and traffic
+generators. We find that attacks of the same nominal intensity cause sharply different task-level
+damage depending on which resource they exhaust, and that a wide band of disruption---tens to
+hundreds of lost user-minutes per thousand task attempts with \emph{no} failed tasks---is entirely
+invisible to downtime- or failure-based cost models, yet costs real user time. We report
+user time lost and organizational dollars as two distinct results and show, through one-at-a-time
+sensitivity analysis, which economic assumptions matter most. We are explicit about validity: testbed
+numbers are measured findings; dollar figures are scenario estimates; and prior human-validated DoS
+metrics do not transfer to our workloads. This extended version also documents the project management of
+the study---scope, schedule, risk, cost, and quality---framed with the \emph{PMBOK Guide}, including how
+quality gates caught and corrected a workload confound through controlled re-execution.
+\end{abstract}
+
+\begin{IEEEkeywords}
+DDoS, denial of service, service degradation, economic impact, testbed, quality of service, project management.
+\end{IEEEkeywords}
+
+\section{Introduction}\label{sec:intro}
+DDoS attacks continue to grow in volume and intensity: Cloudflare mitigated 47.1 million attacks in
+2025 and reported a record 31.4~Tbps event~\cite{cloudflare2026q4}, two decades after the problem was
+first characterized at scale~\cite{moore2006inferring,osterweil2020ddos}. A large body of work
+classifies attacks and defenses~\cite{mirkovic2004taxonomy,zargar2013survey} and measures the DoS
+ecosystem~\cite{jonker2017millions}. In parallel, an economics-of-security literature estimates the
+\emph{cost} of attacks so that organizations can reason about mitigation
+investment~\cite{gordon2002economics,anderson2019cost,keskin2018economics}.
+
+Most economic DDoS models reduce an attack to downtime multiplied by a per-minute rate. This is a poor
+fit for how modern attacks actually harm a service. Outside of the most extreme volumetric events, an
+attack \emph{degrades} rather than disables: latency rises, a fraction of requests fail, connections
+are reset, and users retry. The service is neither up nor down. A model that only counts full downtime
+assigns zero cost to a service that is technically reachable but unusable, and it cannot distinguish an
+attack that doubles checkout latency from one that fails one order in ten.
+
+We argue that the right place to measure DDoS impact is the \emph{user task}---a checkout, an
+assignment upload, an appointment booking---not the packet or the uptime bit. This paper makes a
+task-level method concrete and evaluates it in a controlled testbed. Our contributions are:
+\begin{itemize}
+  \item A task-level measurement method that records completion time, retries, and failures for
+    scripted user tasks under graded attack intensity across distinct workloads
+    (Section~\ref{sec:method}).
+  \item A bottleneck attribution that explains each degradation pattern by the resource that saturates
+    first---connection table, link bandwidth, application workers, or database
+    (Section~\ref{sec:results}).
+  \item A cost model that maps measured disruption into three non-overlapping categories---delay
+    (user-minutes), permanent loss (\$), and extra expense (\$)---and reports user time and
+    organizational dollars as two separate results (Section~\ref{sec:cost}).
+  \item An experimental study over three workloads $\times$ four attacks $\times$ five intensities with
+    a rigorous protocol (baselines, randomization, identical starting state, three-point monitoring),
+    plus a mitigation comparison and a sensitivity analysis (Section~\ref{sec:results}).
+\end{itemize}
+
+We are deliberate about what the testbed does and does not establish. Measured task disruption is a
+\emph{finding}. Dollar figures are \emph{scenario estimates} built from measured disruption plus
+sourced parameters. Sensitivity analysis shows which assumptions matter, not whether they are correct.
+
+\begin{figure*}[t]\centering\includegraphics[width=0.9\textwidth]{figures/pipeline.pdf}
+\caption{From measured task disruption to separated cost. Per-task metrics feed three
+non-overlapping categories; user-minutes are reported apart from dollars.}\label{fig:pipeline}\end{figure*}
+
+\section{Background and Related Work}\label{sec:related}
+
+\noindent\textbf{Threat model and attack taxonomy.} We consider an external attacker who can send
+traffic to a victim service but cannot compromise it. Following standard
+taxonomies~\cite{mirkovic2004taxonomy,zargar2013survey}, we group flooding attacks by the resource they
+exhaust: protocol-state attacks (SYN flood) target the connection table; volumetric attacks (UDP
+flood) target link bandwidth; application-layer attacks (HTTP flood) target server workers and
+back-end databases~\cite{ranjan2009ddosshield,singh2017httpflood}; and slow-request attacks hold
+worker connection slots at very low bandwidth~\cite{cambiaso2013slow}. SYN-flood mitigations such as
+SYN cookies and backlog tuning are well established~\cite{rfc4987}. Table~\ref{tab:t1} maps the four
+attacks we test to the resource each exhausts.
+
+\noindent\textbf{Measuring denial of service.} Mirkovic et al.~\cite{mirkovic2009measuring} argue that
+good DoS metrics must be user-centric and define transaction-level quality thresholds, which they
+validate against human ratings in their own settings. We adopt the spirit of their transaction-level
+view, but we emphasize---and repeat in Section~\ref{sec:threats}---that \emph{their human validation
+does not transfer to our workloads}: applying their thresholds to a checkout or a quiz submission does
+not establish that our thresholds match human perception. Latency is known to change user behavior in
+the field~\cite{nah2004tolerable,arapakis2021latency,miller1968response}, and tail latency dominates
+perceived performance in large systems~\cite{dean2013tail}, but we measure task outcomes, not
+perceived experience.
+
+\noindent\textbf{Economic models of DDoS.} Keskin et al.~\cite{keskin2018economics} estimate the cost
+of business interruption from DDoS in a distance-learning case study and compare mitigation options;
+broader security-economics work frames investment against expected loss~\cite{gordon2002economics} and
+measures the aggregate cost of cybercrime~\cite{anderson2019cost}. These models operate at the level of
+downtime or incidents. Our contribution is to feed them \emph{measured partial degradation} instead of
+a downtime assumption, and to keep user time and organizational dollars separate rather than collapsing
+them into one figure. We use Keskin et al.\ only as a \emph{sanity check}, not as validation
+(Section~\ref{sec:cost}).
+
+\noindent\textbf{Application- and slow-rate attacks.} Application-layer floods are attractive to
+attackers precisely because they are cheap: a modest request rate can exhaust server workers or a
+database connection pool while remaining far below the volumetric thresholds that trigger scrubbing,
+and they are hard to separate from flash-crowd traffic~\cite{singh2017httpflood,ranjan2009ddosshield}.
+Slow-rate attacks push this further, holding worker slots open at negligible bandwidth~\cite{cambiaso2013slow}.
+Both classes produce exactly the \emph{partial} degradation that downtime models miss, which is why our
+method emphasizes task outcomes across the full intensity range rather than only at the point of
+collapse. Low-rate attacks that target congestion control~\cite{kuzmanovic2003lowrate} are a related
+family we do not test but that our task-level lens would measure the same way.
+
+\noindent\textbf{Scale and persistence of the threat.} Macroscopic measurements show that denial of
+service is not a tail risk but a routine condition of operating a public service: hundreds of thousands
+of distinct targets are attacked over short windows~\cite{jonker2017millions,moore2006inferring}, and
+the problem has grown rather than abated over two decades~\cite{osterweil2020ddos}. This persistence is
+what makes the annualized-loss view in Section~\ref{sec:cost} meaningful: an organization does not face a
+single event but a rate of events, so even the low-intensity, zero-failure degradation band accumulates.
+
+\noindent\textbf{Testbeds.} Reproducible security experimentation has a long history in the DETER
+line of work~\cite{mirkovic2010deter}. We follow its discipline---isolation, repeatability, and
+monitoring of the generators themselves---in a lightweight container testbed. Queuing relationships such
+as Little's law~\cite{little1961proof} underpin our open-loop design: holding the arrival rate fixed
+while service time degrades is what lets us attribute rising in-flight work to the attack rather than to
+a generator that backs off.
+
+\section{Task-Level Measurement Method}\label{sec:method}
+
+\noindent\textbf{Workloads and tasks.} We use three open-source applications, one per workload profile,
+so each has its own bottlenecks: an online store (PrestaShop), a learning management system (Moodle),
+and a booking service (Easy!Appointments). For each we script a representative user task as a sequence
+of HTTP steps: for the store, search~$\rightarrow$~product~$\rightarrow$~add-to-cart~$\rightarrow$~guest
+checkout~$\rightarrow$~payment; for the LMS, log~in~$\rightarrow$~open~course~$\rightarrow$~upload a
+file~$\rightarrow$~submit~$\rightarrow$~take a quiz; for booking,
+search~slots~$\rightarrow$~book~$\rightarrow$~confirm. A step fails on timeout, connection error,
+HTTP~$\geq 400$, or missing expected content; the first failing step ends the attempt. We call these
+\emph{workload profiles}, not sectors: one app with sector-flavored tasks yields profiles, not
+sector-specific cost curves.
+
+\noindent\textbf{Open-loop load and retry policy.} Legitimate tasks arrive as a Poisson process at a
+fixed rate, independent of server state, so offered load does not fall when the server slows (a closed
+loop would understate delay). The scripted user waits at most 10~s per request and 30~s per attempt and
+retries a failed task twice with 2~s/4~s backoff. The retry policy and the per-request patience are
+stated \emph{assumptions}, not observed human behavior.
+
+\noindent\textbf{Metrics.} For each task attempt we record start/end time, success, retries, and error
+type, and derive: completion time (p50/p95/p99), task failure rate, retries per task, \emph{extra
+waiting time} (completion minus within-run baseline), and \emph{repeat-work time} (time spent on failed
+attempts). We also record a task-disruption rate: the fraction of tasks delayed beyond a threshold or
+failed. System-level signals (Section~\ref{sec:setup}) explain the bottleneck behind each pattern.
+
+\section{Cost Model}\label{sec:cost}
+Every measured task outcome maps to exactly one category, so nothing is double-counted
+(Fig.~\ref{fig:pipeline}):
+\begin{align}
+\mathrm{UserTime} &= \lambda T \,\big(\mathbb{E}[\text{extra\_wait}] + \mathbb{E}[\text{repeat\_work}]\big) \\
+\mathrm{PermLoss} &= \lambda T \cdot \mathrm{FailRate}\cdot(1-r)\cdot V \\
+\mathrm{ExtraExp} &= h_{\text{resp}}\, c_{\text{staff}} + C_{\text{mit}} \\
+\mathrm{OrgCost}  &= \mathrm{PermLoss} + \mathrm{ExtraExp}
+\end{align}
+where $\lambda$ is the task arrival rate, $T$ the attack duration, $r$ the recovery rate of failed
+tasks, and $V$ the value per task. A delayed-but-completed task contributes only to UserTime; a
+failed-unrecovered task contributes only to PermLoss. We report UserTime (user-minutes) and OrgCost
+(\$) \emph{separately}; a value-of-time conversion is shown only as a clearly labeled scenario and is
+never silently added to OrgCost. Every parameter, with value, range, source, and an assumed/sourced
+flag, is in Table~\ref{tab:t3}. As an optional scenario we compute annualized loss expectancy
+$\mathrm{ALE} = \mathrm{ARO}\cdot\mathrm{OrgCost}$ and a mitigation break-even point. We compare the
+model's output against Keskin et al.~\cite{keskin2018economics} as a \emph{sanity check}, which tests
+plausibility, not accuracy.
+
+\begin{figure*}[t]\centering\includegraphics[width=\textwidth]{figures/testbed.pdf}
+\caption{Isolated testbed. Three application stacks (store, LMS, booking), a load generator, and an
+attacker share an \texttt{internal} edge bridge with no route to the Internet; each app is CPU-pinned and
+backed by its own database. A three-point monitor samples target, network, and generators at 1~Hz.}
+\label{fig:testbed}\end{figure*}
+
+\section{Experimental Setup}\label{sec:setup}
+\noindent\textbf{Testbed.} All components run as Docker containers on a single dedicated host (16
+cores, 31~GB RAM); Fig.~\ref{fig:testbed} shows the layout. Four \texttt{internal} bridge networks isolate the testbed: traffic generators and
+app front-ends share an edge network, and each app has a private back-end network to its database.
+Isolation is verified before any attack: from each testbed network, probes to the internet, the host's
+uplink, and the upstream gateway are all blocked, while the same probes succeed from a normal Docker
+network (positive control). Each app is pinned to its own CPU cores (app 2--5, DB 6--7) and memory
+limits; generators use separate cores, so a generator is never the bottleneck.
+
+\noindent\textbf{Attacks and intensities.} We test four attacks (Table~\ref{tab:t1}) at five
+intensities L0--L4, where L0 is no attack. Intensities are set from a calibration step and scale the
+attacker's rate/concurrency toward and beyond the point that saturates the target bottleneck. A fixed
+100~Mbit link cap on the app's virtual interface gives the volumetric attack a finite link to
+saturate; the same cap applies in baseline and attack runs.
+
+\noindent\textbf{Protocol.} Every run follows warm-up (60~s) $\rightarrow$ attack (120~s)
+$\rightarrow$ cool-down (120~s), with the legitimate generator and monitoring active throughout;
+recovery is measured in cool-down. Before each run the app is reset to an identical snapshot with a
+cold cache. We run L0 baselines for every workload as often as attack runs, randomize run order from a
+saved seed, and repeat each condition at least five times, reporting means with 95\% confidence
+intervals. Three-point monitoring records, at 1~Hz: on the target, CPU, memory, worker processes, TCP
+states, accept-backlog drops, and database connections; on the network, the capped link's bytes and
+drops; and on the generators, CPU and achieved-vs-intended arrival rate. A run in which a generator
+saturated is marked invalid and dropped. Table~\ref{tab:t4} summarizes the conditions and run counts.
+
+\noindent\textbf{Mitigation condition.} A subset of conditions is repeated with mitigation enabled:
+SYN cookies for the SYN flood and a per-source-IP new-connection rate limit for all attacks.
+
+\section{Results}\label{sec:results}
+We report 375 valid runs (3 workloads $\times$ 4 attacks $\times$ 4 intensities $\times$ 5 repetitions,
+plus no-attack baselines and a mitigation subset); no run was dropped for generator saturation. Under
+the no-attack baseline every workload is fast and reliable: median task time is 2.1~s (online store),
+0.9~s (LMS), and 0.3~s (booking), with no task failures in any phase. All effects below are relative to
+these baselines.
+
+\noindent\textbf{Degradation grows with intensity, but differently per attack and workload.}
+Fig.~\ref{fig:f1} shows task completion time (top row) and failure rate (bottom row) against intensity.
+The volumetric UDP flood is a step function: at L1 it is indistinguishable from baseline (e.g.\ online
+store p95 $=4.1$~s, 0\% failures), but once the streams saturate the emulated link at L2 and above,
+task time jumps above 40~s and the failure rate exceeds 80\%. The SYN flood is threshold-like: it drives
+failures as soon as the accept backlog fills (online store 49\% at L1, $>$80\% by L3). The HTTP flood is
+the most graded: on the LMS and booking workloads, L1--L3 raise completion time steadily while
+\emph{zero} tasks fail, and only L4 pushes the application into outright failure (86\%). The
+slow-request attack exhausts worker connection slots and produces a distinctive signature---median time
+can \emph{fall} (fast rejections) even as the failure rate climbs above 90\%---which is why we always
+report failure rate alongside latency. Table~\ref{tab:t5} lists the online-store headline numbers.
+
+\noindent\textbf{The bottleneck, not the attack name, explains the damage.} Fig.~\ref{fig:f4} shows
+that at L4 each attack saturates a different resource first. The SYN flood fills the half-open
+connection table (peak \texttt{SYN\_RECV} $\approx$ 514 while established connections stay near 15); the
+UDP flood saturates the link (tens of millions of qdisc drops, no connection-table pressure); the HTTP
+flood drives application CPU to its ceiling and holds hundreds of established connections; and the
+slow-request attack holds the most connection slots open (peak $\approx$ 605) at modest CPU. The same
+four signatures recur across all three workloads, with the quantitative effect scaled by each app's
+baseline capacity. Fig.~\ref{fig:f3} shows one run over time: task time rises within seconds of the
+attack starting and returns to baseline within the cool-down, confirming the effect is attributable to
+the attack window rather than to accumulated state.
+
+\noindent\textbf{User time and organizational dollars are different results.} Fig.~\ref{fig:f5} and
+Fig.~\ref{fig:f6} report the two cost dimensions separately. The central finding is a large band of
+disruption that a downtime- or failure-based model scores as \emph{zero}. Under the HTTP flood with no
+task failures, the booking workload loses 31, 94, and 213 user-minutes per 1000 attempts at L1, L2, and
+L3 respectively, and the LMS loses 49 and 171 user-minutes per 1000 at L1 and L2---yet because no task
+fails, the organizational-dollar model records only the fixed response expense (\$560). Real user time
+grows roughly sevenfold while the dollar model sees a flat line. At the severe end the two measures
+converge: on the online store, SYN, HTTP, and slow-request attacks at L2 and above drive 80--95\% task
+failure, \$233k--\$288k of organizational cost per attack window, and an annualized loss expectancy on
+the order of \$3M/year under our scenario parameters.
+
+\noindent\textbf{Mitigation helps only when its filter matches the attack's signature.} The mitigation
+subset (Fig.~\ref{fig:f6} inset data; full table in the artifact) shows SYN cookies eliminate the SYN
+flood almost completely---online-store failures fall from 81\% to 0\% and p95 from 52~s to 4~s at L4,
+with the same pattern on the LMS (23\%$\rightarrow$0\%) and booking (27\%$\rightarrow$0\%). A
+per-source-IP new-connection rate limit similarly neutralizes the HTTP flood (online-store p95
+33~s$\rightarrow$5~s at L2). But the same rate limit does \emph{not} help the slow-request attack
+(online store 94\%$\rightarrow$94\%), which uses too few connections to trip a rate threshold, nor the
+volumetric UDP flood (81\%$\rightarrow$85\%), whose damage is done on the link before the application
+filter applies. Mitigation effectiveness is therefore a property of the match between the defense and
+the saturated resource, not of the attack label.
+
+\noindent\textbf{Sensitivity.} The base-case organizational cost is \$52k per event. One-at-a-time
+analysis (Fig.~\ref{fig:f8}) shows the result is dominated by three inputs---the legitimate arrival
+rate, the value per task, and the attack duration---each of which an operator can estimate for their own
+service; the staffing and mitigation-expense parameters move the total by less than 4\%.
+
+\begin{figure*}[t]\centering\includegraphics[width=0.98\textwidth]{figures/F1_overview.pdf}
+\caption{Task-level effect of each attack per workload. Top row: task completion time (p95); bottom row:
+task failure rate. Means over valid reps; error bars are 95\% CIs.}\label{fig:f1}\end{figure*}
+
+\begin{figure}[t]\centering\includegraphics[width=\columnwidth]{figures/F4_bottleneck.pdf}
+\caption{Bottleneck attribution: peak resource usage at L4 by attack, normalized. Each attack saturates
+a different resource.}\label{fig:f4}\end{figure}
+
+\begin{table}[t]\centering\caption{Attack taxonomy and the resource each exhausts.}\label{tab:t1}
+\footnotesize\input{tables/T1_taxonomy}\end{table}
+
+\begin{table}[t]\centering\caption{Cost-model parameters (excerpt). Full set with ranges and sources in
+the artifact.}\label{tab:t3}\footnotesize\input{tables/T3_params}\end{table}
+
+\begin{table}[t]\centering\caption{Experimental conditions and run counts.}\label{tab:t4}
+\footnotesize\input{tables/T4_conditions}\end{table}
+
+\begin{table}[t]\centering\caption{Headline results (online store): attack-phase p95 and failure rate
+by attack and intensity.}\label{tab:t5}\footnotesize\input{tables/T5_results}\end{table}
+
+% placeholders so refs resolve before the full run; replaced when figures exist
+\begin{figure}[t]\centering\includegraphics[width=\columnwidth]{figures/F3_timeseries.pdf}
+\caption{One run over time: degradation during the attack window (shaded) and recovery in
+cool-down.}\label{fig:f3}\end{figure}
+\begin{figure}[t]\centering\includegraphics[width=\columnwidth]{figures/F5_usertime.pdf}
+\caption{User-minutes lost per 1000 attempts (measured).}\label{fig:f5}\end{figure}
+\begin{figure}[t]\centering\includegraphics[width=\columnwidth]{figures/F6_orgcost.pdf}
+\caption{Organizational cost per event: permanent loss vs.\ extra expense, kept separate from user
+time.}\label{fig:f6}\end{figure}
+\begin{figure}[t]\centering\includegraphics[width=\columnwidth]{figures/F8_tornado.pdf}
+\caption{One-at-a-time sensitivity of OrgCost: each parameter swept across its range while the
+rest stay at the base case (dashed line). Bars are coloured by whether the input is assumed or
+sourced.}\label{fig:f8}\end{figure}
+
+\noindent\textbf{Across workloads.} Table~\ref{tab:t6} summarizes user-minutes lost and annualized loss
+across all three workloads. Two patterns stand out. The user-time cost is broadly comparable across
+workloads at a given attack and intensity---hundreds of user-minutes per 1000 attempts---because it
+reflects how long degraded tasks take, which the workloads share. The \emph{dollar} cost, by contrast,
+diverges by more than an order of magnitude (the online store's ALE is measured in millions, the LMS's in
+tens of thousands) because it is driven by each workload's value-per-task and failure behavior, not by
+the attack alone. This is the central argument restated across workloads: a cost model that reports only
+dollars makes the three services look wildly different, while the user-time view shows that users of all
+three are harmed at similar magnitude---and that the HTTP flood's low-intensity, zero-failure band is a
+cost in every workload that a failure-based model records as nothing.
+
+\begin{table}[t]\centering\caption{Cross-workload impact: user-minutes lost per 1000 attempts and
+annualized loss expectancy, at L2 and L4 (no mitigation).}\label{tab:t6}\footnotesize
+\input{tables/T6_crossworkload}\end{table}
+
+\section{Discussion}\label{sec:discussion}
+Three practical points follow from the results. First, a downtime-only cost model is blind to the most
+common operating regime of a real attack. Across our workloads the attack spent most of its intensity
+range in a state where the service was reachable and no tasks failed, but users nonetheless lost tens to
+hundreds of minutes per thousand attempts. An organization that budgets for DDoS using a downtime
+$\times$ rate formula would assign this regime zero cost and therefore under-invest in exactly the
+mitigations that address it. Reporting user-minutes as a first-class result, separate from dollars,
+makes this cost visible without inflating it into a dollar figure we cannot defend.
+
+Second, the resource that saturates first predicts task damage better than the attack's name. The same
+HTTP flood that is merely annoying on a CPU-light workload is catastrophic on a CPU-bound one; a SYN
+flood and a slow-request attack can produce similar failure rates through completely different
+mechanisms (accept backlog vs.\ worker slots) and therefore need different defenses. An operator who
+knows which resource is their binding constraint can predict which attacks will hurt most and choose
+mitigations accordingly---which is also why a single ``DDoS protection'' control is insufficient.
+
+Third, mitigation value is conditional. SYN cookies and per-source rate limits were decisive against the
+attacks whose signature they match and nearly useless against the others. Break-even analysis for a
+mitigation investment should therefore be done per attack class against the specific bottleneck it
+defends, not against ``DDoS'' in the aggregate; our separated cost model and sensitivity analysis give
+the inputs for that calculation.
+
+Finally, the two cost dimensions answer different questions and should not be merged. User-minutes is a
+measured, workload-comparable quantity that captures harm even when nothing fails; it is the right
+primary metric for deciding whether a degradation regime matters to users. Organizational dollars, being
+driven by value-per-task and failure, is the right metric for an investment case but is a scenario
+estimate, not a measurement---which is why we never silently fold a value-of-time conversion into it. An
+operator can take the measured user-minutes and bottleneck attribution from a study like this directly,
+and supply their own economic parameters to the dollar layer; the sensitivity analysis tells them which
+of those parameters they must estimate carefully (arrival rate, value-per-task, attack duration) and
+which they can approximate. We expect the \emph{shape} of these results---a wide zero-failure degradation
+band, bottleneck-determined damage, and signature-dependent mitigation---to generalize to other
+request/response services, while the absolute numbers are specific to our workloads and parameters.
+
+\section{Limitations and Threats to Validity}\label{sec:threats}
+No human participants: we estimate extra waiting, retries, and repeat work, and we do \emph{not} claim
+to measure frustration, abandonment, or learning loss. The thresholds we use for ``disrupted'' follow a
+transaction-level style but are \emph{not} validated for our workloads; Mirkovic et
+al.~\cite{mirkovic2009measuring} validated their metrics against humans in their own settings, and that
+validation does not transfer here. The retry policy is a scripted assumption. The testbed is a single
+host with an emulated link cap, so the volumetric attack's effect is bounded by the provisioned link
+rather than a real upstream. Economic parameters are assumptions or sourced ranges; the dollar figures
+are scenario estimates, and the sensitivity analysis shows which assumptions dominate, not that they
+are accurate.
+
+\begin{figure*}[t]\centering\includegraphics[width=\textwidth]{figures/wbs.pdf}
+\caption{Work breakdown structure. Seven work packages decompose the study from planning through
+dissemination; each maps to artifacts released in the reproducibility package.}\label{fig:wbs}\end{figure*}
+
+\section{Project Management of the Study}\label{sec:pm}
+This study was executed as a time-boxed project with a hard six-day deadline, a single shared
+researcher, and a fixed hardware budget (one dedicated host). Because an empirical security study has
+many moving parts---a testbed to build, three applications to deploy, an attack matrix to run, and two
+papers to write---we managed it explicitly rather than ad hoc. We frame the account with the
+\emph{PMBOK Guide} (7th~ed.)~\cite{pmbok7}, which organizes delivery around principles and performance
+domains rather than a fixed process; \mbox{ISO}~21502~\cite{iso21502} gives equivalent guidance. This
+section is not a post-hoc narrative: the work breakdown, schedule, risk register, and quality gates were
+defined at planning time and are reported here against what actually happened.
+
+\subsection{Scope and Work Breakdown}
+The scope was fixed in the proposal and changed only through explicit decisions: keep the application's
+built-in rate limiter off for all runs (so the attack, not an application feature, is measured), include
+the annualized-loss and mitigation break-even extension, and standardize on three workload profiles.
+Fig.~\ref{fig:wbs} shows the work breakdown structure (WBS): seven level-one work packages decompose into
+the activities that produced the artifacts in this paper, and Table~\ref{tab:wbs} lists them. Deliverables
+are a 6-page conference paper, this 10-page journal version, and a reproducibility artifact. Scope
+changes were controlled: any deviation (for example, the workload fix in
+Section~\ref{sec:pm-quality}) required re-baselining the affected runs rather than silently editing
+results.
+
+\subsection{Schedule Management}
+The six-day schedule (Fig.~\ref{fig:gantt}) placed the critical path through testbed construction
+$\rightarrow$ calibration $\rightarrow$ the full experiment matrix $\rightarrow$ analysis $\rightarrow$
+writing; literature review and reproducibility documentation ran in parallel off the critical path. The
+longest single activity, the 375-run matrix, was the dominant schedule risk, so it was engineered for the
+deadline: phase lengths were sized against the budget, runs executed overnight, and the orchestrator was
+made \emph{resumable}---it skips any run that already has a valid record---so an interruption costs one
+run, not the batch. This control proved decisive when the batch was interrupted twice and each time
+resumed from the last completed run. Planned and actual durations tracked closely (Table~\ref{tab:sched}): most work packages finished
+on or ahead of plan, and the schedule absorbed one unplanned activity---a half-day workload re-run
+(WP~5r, Section~\ref{sec:pm-quality})---within the six-day budget. Reading the table as a schedule-
+and effort-variance report, the time banked by finishing the testbed and attack calibration ahead of
+plan is exactly what funded the re-run without a deadline slip; this is the budget-margin principle
+working as intended rather than by luck.
+
+\begin{table}[t]\centering\caption{Schedule performance: planned vs.\ actual duration per work package.
+Time banked early funded the unplanned re-run (WP~5r) within budget.}\label{tab:sched}\footnotesize
+\input{tables/T7_schedule}\end{table}
+
+\subsection{Cost and Resource Management}
+Project resources were deliberately minimal: a single 16-core host, partitioned by CPU pinning so that
+application, database, load generator, and attacker never contend---resource allocation that doubles as
+an experimental control. The study's own cost model (Section~\ref{sec:cost}) also serves as its
+cost-management lens: the mitigation break-even in Fig.~\ref{fig:breakeven} is an investment decision
+expressed in the project's own terms. Deploying SYN cookies or a per-source rate limit avoids on the
+order of \$3M/year of annualized loss for the attacks whose signature they match, against a mitigation
+cost of a few thousand dollars---an overwhelmingly positive return---while the same spend returns nothing
+against the slow-request and volumetric attacks. A defender should therefore budget per attack class
+against the bottleneck it defends, not against ``DDoS'' in aggregate.
+
+\begin{figure}[t]\centering\includegraphics[width=\columnwidth]{figures/PM3_breakeven.pdf}
+\caption{Mitigation break-even (online store, L4). Avoided annualized loss far exceeds mitigation cost
+for SYN and HTTP floods, but is negligible for UDP and slow-request attacks.}\label{fig:breakeven}\end{figure}
+
+\begin{figure*}[t]\centering\includegraphics[width=0.96\textwidth]{figures/PM1_gantt.pdf}
+\caption{Planned vs.\ actual schedule over the six-day window. The experiment matrix is the critical-path
+activity; reproducibility documentation runs in parallel throughout.}\label{fig:gantt}\end{figure*}
+
+\subsection{Risk Management}
+Eight risks were identified and rated at planning time (Table~\ref{tab:risk}); Fig.~\ref{fig:riskmatrix}
+places them on a probability--impact grid and marks those that materialized. Five of the eight occurred
+and were absorbed by their planned responses. The generator was prevented from becoming the bottleneck
+(R2) by core pinning and self-monitoring, with a validity gate that drops any run in which the generator
+saturated. A modern kernel initially defeated the SYN flood (R4): SYN cookies and reverse-path filtering
+neutralized it, so we reframed SYN cookies as the \emph{mitigation} condition and ran the undefended
+baseline with them off---turning a threat into a measurement. The virtual bridge had no inherent
+bandwidth limit (R5), so an explicit link cap, identical in baseline and attack, was imposed to give the
+volumetric attack a resource to exhaust. Schedule risk (R6) was handled by the resumable orchestrator.
+Two high-impact risks were prevented outright: attack traffic escaping the testbed (R1), through
+no-route-out \texttt{internal} networks and a per-batch isolation check, and fabricated
+references or parameters (R7), through DOI verification and a sourced/assumed flag on every cost input.
+
+\begin{figure}[t]\centering\includegraphics[width=\columnwidth]{figures/PM2_risk_matrix.pdf}
+\caption{Risk register on a probability--impact grid. Filled markers are risks that materialized during
+execution and were handled by their planned responses; open markers were prevented.}\label{fig:riskmatrix}\end{figure}
+
+\subsection{Quality Management}\label{sec:pm-quality}
+Experimental rigor was treated as quality assurance with explicit gates: no-attack baselines for every
+workload, randomized run order from a saved seed, an identical cold-cache snapshot restored before each
+run, three-point monitoring, and automatic invalidation of any run whose generator saturated. Quality
+control caught a defect that illustrates the value of baselines. The booking workload's baseline failure
+rate, which should be zero, instead climbed within each run---an artifact of the booking task writing
+persistent appointments that progressively exhausted a single provider's finite calendar, independent of
+any attack. Rather than edit around it, we treated it as a scope change under configuration control:
+we enlarged the bookable capacity (24 providers), verified a clean 0\% baseline on a pilot, and
+\emph{re-ran} all affected runs from the identical snapshot. The research results in this paper use the
+corrected data. This is the quality principle in practice---a baseline that is not clean invalidates the
+comparison built on it, so the comparison is rebuilt, not patched.
+
+\subsection{Stakeholders and Communications}
+The project had four stakeholder roles---student, advisor, instructor, and an automation assistant---whose
+responsibilities are assigned in the RACI chart (Table~\ref{tab:raci}). Scope and ethics decisions were
+accountable to the advisor and instructor; execution and analysis were owned by the student with the
+assistant responsible for running the matrix and pipeline. Communication was artifact-centered: every
+result traces to a committed script, schedule, and seed, so status was always demonstrable rather than
+reported.
+
+\subsection{Lessons Learned}
+Three lessons generalize beyond this study. First, make long-running work resumable and idempotent before
+starting it; the resumable orchestrator turned two interruptions into non-events. Second, trust
+baselines over intuition: the booking confound was invisible in the attack numbers and surfaced only
+because the no-attack baseline was measured as carefully as the attack. Third, size scope to the
+deadline rather than the ambition---the attack matrix and mitigation subset were deliberately scoped so
+the critical-path activity fit the schedule with margin for one re-run, which is exactly what was needed.
+
+% project-management tables (risk register, RACI, WBS)
+\input{pm_tables}
+
+\section{Conclusion and Future Work}\label{sec:conclusion}
+We presented and evaluated a task-level method for measuring DDoS-induced service degradation and
+turning it into separated cost categories. Across three workloads and four attack classes we found that
+much of an attack's real impact is partial degradation that downtime- and failure-based models score as
+zero, that the saturated resource---not the attack label---predicts task damage, and that a mitigation
+is only worth its cost against the attacks whose signature it matches. Future work
+includes a human-subjects study to connect measured task disruption to perceived impact and
+abandonment, and extending the workload set.
+
+\section{Reproducibility}\label{sec:repro}
+The study is packaged so that every figure and table in this paper can be regenerated from raw logs on a
+single host. The artifact contains: (i) testbed definitions---Docker Compose files for the three
+application stacks, scripts that create the four \texttt{internal} bridge networks, and an isolation
+check that must pass before any attack; (ii) deterministic seeding and snapshot/restore scripts that
+return each application to an identical cold-cache state before every run; (iii) the workload generator,
+the attack launchers with their in-testbed target guard, and the three-point monitor; (iv) the
+orchestrator, which expands the randomized run matrix from a saved seed and is resumable; and (v) the
+analysis pipeline, which turns raw per-run logs into task metrics, cost outputs, and every figure.
+Reproduction is three commands---build and seed the testbed, run the matrix, run the analysis---documented
+step by step in \texttt{docs/REPRODUCE.md}, with a layout guide in \texttt{docs/LAYOUT.md}. Every cost
+parameter carries a value, a range, and a source or an ``assumed'' flag, and every reference with a DOI
+was verified against Crossref, so the economic layer is auditable as well as the measurements.
+
+\section*{Ethics and Artifact Availability}
+All experiments ran in an isolated testbed with synthetic data and no human subjects; attack traffic
+could not leave the testbed. Code, configurations, the randomized schedule and seed, and analysis
+scripts are available to reproduce every figure and table (see \texttt{docs/REPRODUCE.md}).
+
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+\end{document}

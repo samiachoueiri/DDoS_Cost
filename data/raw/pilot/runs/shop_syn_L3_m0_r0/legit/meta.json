@@ -1,0 +1,17 @@
+{
+  "app": "shop",
+  "rate": 3.0,
+  "duration": 105.0,
+  "seed": 104,
+  "t_start": 1796181483.596017,
+  "arrivals": 314,
+  "started": 314,
+  "skipped": 0,
+  "unfinished_at_exit": 113,
+  "max_inflight": 400,
+  "backoff": [
+    2.0,
+    4.0
+  ],
+  "generator_saturated": false
+}

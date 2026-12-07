@@ -1,0 +1,33 @@
+# Booking workload: Easy!Appointments 1.5.1 + MySQL 8.0. Front-end at 172.30.0.30.
+name: tb-book
+services:
+  db:
+    image: mysql:8.0
+    environment: {MYSQL_ROOT_PASSWORD: tbroot, MYSQL_DATABASE: easyappointments, MYSQL_USER: ea, MYSQL_PASSWORD: eapass}
+    volumes: [book_db:/var/lib/mysql]
+    networks: [tb_book]
+    cpuset: "6-7"
+    mem_limit: 2g
+  app:
+    image: alextselegidis/easyappointments:1.5.1
+    depends_on: [db]
+    environment:
+      BASE_URL: http://172.30.0.30
+      DB_HOST: db
+      DB_NAME: easyappointments
+      DB_USERNAME: ea
+      DB_PASSWORD: eapass
+      DEBUG_MODE: "FALSE"
+    volumes:
+      # app's built-in per-IP rate limiter turned off (see ci_config.php); rate limiting is applied
+      # uniformly to all apps only in the mitigation condition
+      - ./ci_config.php:/var/www/html/application/config/config.php:ro
+    networks:
+      tb_book: {}
+      tb_edge: {ipv4_address: 172.30.0.30}
+    cpuset: "2-5"
+    mem_limit: 4g
+volumes: {book_db: {}}
+networks:
+  tb_book: {external: true}
+  tb_edge: {external: true}

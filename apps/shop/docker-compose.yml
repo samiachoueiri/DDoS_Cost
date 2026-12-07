@@ -1,0 +1,43 @@
+# Online-store workload: PrestaShop 8.1 + MariaDB 10.11. Front-end at 172.30.0.10 on tb_edge.
+name: tb-shop
+services:
+  db:
+    image: mariadb:10.11
+    environment: {MARIADB_ROOT_PASSWORD: tbroot, MARIADB_DATABASE: prestashop, MARIADB_USER: ps, MARIADB_PASSWORD: pspass}
+    command: ["--max-connections=151"]          # MariaDB default, recorded explicitly
+    volumes: [shop_db:/var/lib/mysql]
+    networks: [tb_shop]
+    cpuset: "6-7"
+    mem_limit: 2g
+  app:
+    image: prestashop/prestashop:8.1-apache
+    depends_on: [db]
+    environment:
+      DB_SERVER: db
+      DB_NAME: prestashop
+      DB_USER: ps
+      DB_PASSWD: pspass
+      PS_INSTALL_AUTO: "1"
+      PS_DOMAIN: 172.30.0.10
+      PS_FOLDER_ADMIN: admin-tb
+      PS_FOLDER_INSTALL: install-tb
+      PS_ENABLE_SSL: "0"
+      ADMIN_MAIL: admin@shop.tb
+      ADMIN_PASSWD: tbadmin123
+      PS_COUNTRY: US
+      PS_LANGUAGE: en
+    volumes:
+      - shop_html:/var/www/html
+      # Testbed has no internet, so the installer's language-pack download is served from a local copy
+      # (official pack from i18n.prestashop-project.org/translations/8.1.7/en-US/en-US.zip, sha256 in langpack/SHA256SUMS).
+      - ./langpack/translations-en-US.zip:/var/www/html/translations/sf-en-US.zip:ro
+      - ./langpack/translations-en-US.zip:/var/www/html/translations/en.gzip:ro
+    networks:
+      tb_shop: {}
+      tb_edge: {ipv4_address: 172.30.0.10}
+    cpuset: "2-5"
+    mem_limit: 4g
+volumes: {shop_db: {}, shop_html: {}}
+networks:
+  tb_shop: {external: true}
+  tb_edge: {external: true}

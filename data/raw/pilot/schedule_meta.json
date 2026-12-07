@@ -1,0 +1,24 @@
+{
+  "seed": 101,
+  "apps": [
+    "shop"
+  ],
+  "attacks": [
+    "syn",
+    "udp",
+    "http",
+    "slow"
+  ],
+  "levels": [
+    "L1",
+    "L2",
+    "L3",
+    "L4"
+  ],
+  "reps": 1,
+  "mitigation_levels": [],
+  "n_runs": 17,
+  "warmup": 25.0,
+  "attack_dur": 45.0,
+  "cooldown": 35.0
+}

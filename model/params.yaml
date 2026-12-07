@@ -1,0 +1,72 @@
+# Cost-model parameters. Every parameter has a value, a range (for sensitivity), a source, and an
+# `assumed` flag. Measured quantities (task disruption) come from the testbed, NOT from here; this
+# file holds only the economic parameters that turn measured disruption into money/time.
+#
+# Cost categories are non-overlapping (PROJECT_BRIEF Sec. 7):
+#   UserTime = lambda*T*(extra_wait + repeat_work)            user-minutes   (from MEASURED disruption)
+#   PermLoss = lambda*T*FailRate*(1-r)*V                      $              (FailRate measured; r,V assumed)
+#   ExtraExp = h_resp*c_staff + C_mitigation                 $              (assumed)
+#   OrgCost  = PermLoss + ExtraExp   (reported separately from UserTime)
+#   Scenario only: UserTime*VOT  (never added silently into OrgCost)
+#   ALE      = ARO * OrgCost_per_event                        $ / year      (scenario)
+#
+# A delayed-but-completed task contributes ONLY to UserTime; a failed-unrecovered task contributes
+# ONLY to PermLoss. No task is counted in both.
+
+global:
+  c_staff:                       # loaded hourly cost of incident-response staff ($/hour)
+    value: 60.0
+    range: [40.0, 120.0]
+    assumed: false
+    source: "US BLS OEWS 15-1212 Information Security Analysts, mean wage $59.97/h (May 2023); range covers loaded cost and seniority."
+  h_resp:                        # staff-hours spent responding per attack event
+    value: 6.0
+    range: [2.0, 24.0]
+    assumed: true
+    source: "Assumption: hours of detection+response for a single degradation event."
+  C_mitigation:                  # one-event incremental mitigation spend ($) attributable to the event
+    value: 200.0
+    range: [0.0, 2000.0]
+    assumed: true
+    source: "Assumption: scrubbing/overage/temporary-capacity cost charged to one event."
+  ARO:                           # annual rate of occurrence (events/year), for ALE scenario
+    value: 12.0
+    range: [1.0, 52.0]
+    assumed: true
+    source: "Assumption: monthly degradation events; swept in sensitivity."
+  attack_minutes:                # T: minutes of attack per event (maps testbed 120 s window to a real event)
+    value: 60.0
+    range: [15.0, 240.0]
+    assumed: true
+    source: "Assumption: a sustained event lasts ~1 h; testbed measures the per-second disruption rate."
+
+# Per-workload parameters. arrival_rate is the real-world task rate the scenario assumes (tasks/min);
+# the testbed MEASURES per-task disruption, which is rate-independent, then scales by this rate.
+workloads:
+  shop:
+    arrival_rate: {value: 120.0, range: [30.0, 600.0], assumed: true,
+                   source: "Assumption: checkout attempts/min for a mid-size store."}
+    value_per_task: {value: 105.0, range: [52.0, 266.0], assumed: false,
+                     source: "WooCommerce avg order value ~$105 (Metorik 2025); range spans Amazon $52 to broad e-commerce $266."}
+    recovery_rate: {value: 0.6, range: [0.2, 0.9], assumed: true,
+                    source: "Assumption: fraction of failed checkouts later completed (customer returns)."}
+    vot_per_hour: {value: 25.0, range: [10.0, 50.0], assumed: true,
+                   source: "Assumption: shopper value of time."}
+  lms:
+    arrival_rate: {value: 60.0, range: [10.0, 300.0], assumed: true,
+                   source: "Assumption: submissions/quiz attempts per minute near a deadline."}
+    value_per_task: {value: 15.0, range: [5.0, 40.0], assumed: true,
+                     source: "Assumption: institutional value of one completed academic task."}
+    recovery_rate: {value: 0.85, range: [0.5, 0.98], assumed: true,
+                    source: "Assumption: most students retry submissions successfully."}
+    vot_per_hour: {value: 15.0, range: [7.25, 30.0], assumed: true,
+                   source: "Assumption: student value of time (>= US federal minimum wage)."}
+  book:
+    arrival_rate: {value: 40.0, range: [5.0, 200.0], assumed: true,
+                   source: "Assumption: booking attempts/min for a busy service."}
+    value_per_task: {value: 50.0, range: [10.0, 200.0], assumed: true,
+                     source: "Assumption: margin/value of one booking."}
+    recovery_rate: {value: 0.5, range: [0.2, 0.8], assumed: true,
+                    source: "Assumption: fraction of lost bookings rebooked vs lost to a competitor."}
+    vot_per_hour: {value: 20.0, range: [10.0, 40.0], assumed: true,
+                   source: "Assumption: client value of time."}

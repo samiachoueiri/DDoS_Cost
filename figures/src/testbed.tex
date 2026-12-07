@@ -1,0 +1,90 @@
+\documentclass[border=5pt]{standalone}
+\usepackage{tikz}
+\usepackage{helvet}\renewcommand{\familydefault}{\sfdefault}
+\usetikzlibrary{positioning,fit,backgrounds,arrows.meta,calc}
+\definecolor{softgreen}{HTML}{E2EFDA}
+\definecolor{softgreenb}{HTML}{86A965}
+\definecolor{cream}{HTML}{FFF2CC}
+\definecolor{softblue}{HTML}{DDEBF7}
+\definecolor{softpink}{HTML}{FADFDC}
+\definecolor{softred}{HTML}{BE6E5C}
+\definecolor{bordergrey}{HTML}{7F7F7F}
+\begin{document}
+\begin{tikzpicture}[
+  font=\footnotesize,
+  box/.style={draw=bordergrey,fill=white,rounded corners=1.5pt,align=center,
+              minimum height=8.5mm,inner sep=2.5pt,line width=0.5pt},
+  dbx/.style={box,fill=softblue,minimum width=12mm},
+  appx/.style={box,fill=white,minimum width=17mm},
+  genx/.style={box,fill=softgreen,text width=27mm,minimum height=12mm},
+  atkx/.style={box,fill=softpink,text width=27mm,minimum height=12mm},
+  appwrap/.style={rounded corners=3pt,draw=bordergrey!85,fill=cream,line width=0.5pt},
+  host/.style={rounded corners=5pt,draw=softgreenb,fill=softgreen!50,line width=0.8pt},
+  bridge/.style={draw=bordergrey,fill=softblue,rounded corners=2pt,
+                 minimum height=43mm,minimum width=8mm,inner sep=1.5pt,font=\scriptsize},
+  legit/.style={-{Stealth[length=2.4mm]},line width=1.1pt,draw=softgreenb},
+  atkar/.style={-{Stealth[length=2.4mm]},line width=1.1pt,draw=softred},
+  mon/.style={-{Stealth[length=1.6mm]},dashed,line width=0.5pt,draw=bordergrey},
+  lbl/.style={font=\scriptsize\itshape,text=black!60},
+]
+% ---- top row: three application stacks across ----
+\node[appx] (shopapp) at (6.5,0) {Online store\\[-1.5pt]\scriptsize PrestaShop};
+\node[dbx,right=2.2mm of shopapp] (shopdb) {DB\\[-1.5pt]\scriptsize MariaDB};
+\node[appx] (lmsapp) at (10.0,0) {LMS\\[-1.5pt]\scriptsize Moodle};
+\node[dbx,right=2.2mm of lmsapp] (lmsdb) {DB\\[-1.5pt]\scriptsize MariaDB};
+\node[appx] (bookapp) at (13.5,0) {Booking\\[-1.5pt]\scriptsize Easy!Appt.};
+\node[dbx,right=2.2mm of bookapp] (bookdb) {DB\\[-1.5pt]\scriptsize MySQL};
+\begin{scope}[on background layer]
+\node[appwrap,fit=(shopapp)(shopdb),inner sep=2.5pt] (shop) {};
+\node[appwrap,fit=(lmsapp)(lmsdb),inner sep=2.5pt] (lms) {};
+\node[appwrap,fit=(bookapp)(bookdb),inner sep=2.5pt] (book) {};
+\end{scope}
+\node[lbl,above=0.6pt of shop.north] (ls) {172.30.0.10 \textbullet\ cores 2--5 / 6--7};
+\node[lbl,above=0.6pt of lms.north] (ll) {172.30.0.20};
+\node[lbl,above=0.6pt of book.north] (lb) {172.30.0.30 \textbullet\ 24 providers};
+
+% ---- left: load generator + attacker ----
+\node[genx] (gen) at (1.8,-1.15) {\textbf{Load generator}\\[-1.5pt]\scriptsize open-loop Poisson\\[-1.5pt]\scriptsize scripted user tasks};
+\node[atkx] (atk) at (1.8,-3.1) {\textbf{Attacker}\\[-1.5pt]\scriptsize hping3 / slowhttptest\\[-1.5pt]\scriptsize GET-flood workers};
+
+% ---- edge bridge ----
+\node[bridge] (edge) at (4.4,-2.1) {\rotatebox{90}{\texttt{tb\_edge} bridge 172.30.0.0/24}};
+
+% ---- traffic: gen/atk -> bridge ----
+\draw[legit] (gen.east) -- (gen.east-|edge.west);
+\draw[atkar]  (atk.east) -- (atk.east-|edge.west);
+% ---- traffic: bridge -> apps ----
+\draw[legit] (edge.east) -- (shop.west);
+\draw[legit] (edge.east) -- (lms.west);
+\draw[legit] (edge.east) -- (book.west);
+
+% ---- bottom: three-point monitor spanning the host ----
+\node[box,fill=cream,text width=150mm,align=center] (mon) at (7.7,-5.4)
+  {\textbf{Three-point monitor} (1\,Hz): target CPU / mem / workers, TCP states,
+   accept-backlog \& link drops, DB connections \textbullet\ generator achieved-vs-intended rate};
+\draw[mon] (mon.north-|atk) -- (atk.south);
+\draw[mon] (mon.north-|edge) -- (edge.south);
+\draw[mon] (mon.north-|book) -- (book.south);
+
+% ---- host title on its own row at the top ----
+\node[anchor=west,font=\footnotesize\bfseries] (title) at (0.45,1.55)
+  {Isolated testbed host
+   \;\mdseries\scriptsize(16 cores, GPU; dedicated)
+   \;\mdseries\scriptsize\itshape isolation re-verified before every batch};
+
+% ---- host container ----
+\begin{scope}[on background layer]
+\node[host,fit=(title)(gen)(atk)(edge)(shop)(lms)(book)(mon)(ls)(ll)(lb),
+      inner xsep=8pt,inner ysep=6pt] (hostc) {};
+\end{scope}
+
+% ---- isolation boundary (soft-red wall on the host's right edge) ----
+\draw[softred,line width=1.3pt,dash pattern=on 3pt off 2pt]
+  ([xshift=5pt]hostc.north east) -- ([xshift=5pt]hostc.south east);
+\node[rotate=-90,font=\scriptsize\bfseries,text=softred,anchor=south]
+  at ([xshift=11pt]hostc.east) {No route to Internet};
+\node[rotate=-90,font=\tiny,text=softred,anchor=north]
+  at ([xshift=11pt]hostc.east) {\texttt{internal} bridges, no gateway};
+
+\end{tikzpicture}
+\end{document}
